@@ -1,3 +1,5 @@
+import random
+
 import pygame
 
 pygame.init()
@@ -6,6 +8,14 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Catch the Ball")
 clock = pygame.time.Clock()
 
+paddle = pygame.Rect(350, 550, 100, 20)
+ball = pygame.Rect(random.randint(0, WIDTH - 30), 0, 30, 30)
+ball_speed = 5
+
+score = 0
+missed = 0
+font = pygame.font.SysFont(None, 40)
+
 running = True
 while running:
     # EVENTS
@@ -13,35 +23,31 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    # DRAW
-    screen.fill((20, 20, 35))
-    pygame.display.flip()
-    clock.tick(60)
-
-pygame.quit()
-paddle = pygame.Rect(350, 550, 100, 20)    # x, y, width, height
     # UPDATE
     keys = pygame.key.get_pressed()
     if keys[pygame.K_LEFT]:
         paddle.x -= 8
     if keys[pygame.K_RIGHT]:
         paddle.x += 8
-    paddle.clamp_ip(screen.get_rect())     # stay inside the window
-    pygame.draw.rect(screen, (0, 200, 255), paddle, border_radius=6)
-ball = pygame.Rect(random.randint(0, WIDTH - 30), 0, 30, 30)
-ball_speed = 5
+    paddle.clamp_ip(screen.get_rect())
+
     ball.y += ball_speed
-    if ball.top > HEIGHT:                  # fell off the bottom
-        ball.topleft = (random.randint(0, WIDTH - 30), 0)
-    pygame.draw.ellipse(screen, (255, 200, 0), ball)
-score = 0
-font = pygame.font.SysFont(None, 40)
-    if paddle.colliderect(ball):           # caught it!
+
+    if paddle.colliderect(ball):
         score += 1
+        ball_speed += 1
         ball.topleft = (random.randint(0, WIDTH - 30), 0)
-    text = font.render(f"Score: {score}", True, (255, 255, 255))
-    screen.blit(text, (10, 10))
+
     if ball.top > HEIGHT:
         missed += 1
         ball.topleft = (random.randint(0, WIDTH - 30), 0)
-    text = font.render(f"Score: {score}   Missed: {missed}", True, (255, 255, 255))
+
+    # DRAW
+    screen.fill((20, 20, 35))
+    pygame.draw.rect(screen, (0, 200, 255), paddle, border_radius=6)
+    pygame.draw.ellipse(screen, (255, 200, 0), ball)
+    screen.blit(font.render(f"Score: {score}   Missed: {missed}", True, (255, 255, 255)), (10, 10))
+    pygame.display.flip()
+    clock.tick(60)
+
+pygame.quit()
